@@ -97,7 +97,6 @@ impl Scanner {
                 b'+' => Token::new("PLUS", "+", "null"),
                 b'-' => Token::new("MINUS", "-", "null"),
                 b';' => Token::new("SEMICOLON", ";", "null"),
-                b'/' => Token::new("SLASH", "/", "null"),
                 b'=' => {
                     if let Some(next_char) = characters.peek()
                         && next_char == b'='
@@ -136,6 +135,19 @@ impl Scanner {
                         Token::new("GREATER_EQUAL", ">=", "null")
                     } else {
                         Token::new("GREATER", ">", "null")
+                    }
+                }
+                b'/' => {
+                    if let Some(next_char) = characters.peek()
+                        && next_char == b'/'
+                    {
+                        // comments are ignored
+                        while let Some(next) = characters.next() && next != b'\n' {
+                            continue
+                        }
+                        continue
+                    } else {
+                        Token::new("SLASH", "/", "null")
                     }
                 }
                 _ => {
