@@ -115,7 +115,7 @@ impl Scanner {
                         characters.next();
                         Token::new("BANG_EQUAL", "!=", "null")
                     } else {
-                        Token::new("BANG", "=", "null")
+                        Token::new("BANG", "!", "null")
                     }
                 }
                 _ => {
