@@ -43,12 +43,14 @@ impl Token {
 #[derive(Debug, PartialEq, Clone)]
 struct Scanner {
     tokens: Vec<Token>,
+    errors: Vec<String>,
 }
 
 impl Scanner {
     fn new(input: &str) -> Self {
         let mut line_count: i16 = 1;
         let mut tokens: Vec<Token> = Vec::new();
+        let mut errors: Vec<String> = Vec::new();
         let mut characters = input.as_bytes().into_iter();
 
         while let Some(ch) = characters.next() {
@@ -71,11 +73,10 @@ impl Scanner {
 
             let token = Token::from_byte(ch);
             if token.token_type == "ILLEGAL" {
-                eprintln!(
+                errors.push(format!(
                     "[Line {}] Error: Unexpected character: {}",
                     line_count, token.literal
-                );
-                exit(65)
+                ));
             } else {
                 tokens.push(token);
             }
@@ -87,12 +88,21 @@ impl Scanner {
             literal: "null".to_string(),
         });
 
-        Scanner { tokens }
+        Scanner { tokens, errors }
     }
 
     fn print(self) {
+        let errors_exists = self.errors.len();
+        for error in self.errors {
+            println!("{error}");
+        }
+
         for token in self.tokens {
             println!("{} {} {}", token.token_type, token.lexeme, token.literal);
+        }
+
+        if errors_exists > 0 {
+            exit(65);
         }
     }
 }
