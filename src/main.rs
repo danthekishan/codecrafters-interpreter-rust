@@ -7,14 +7,16 @@ use std::slice::Iter;
 
 #[derive(Debug, PartialEq, Clone)]
 struct Token {
+    line_number: i16,
     token_type: String,
     lexeme: String,
     literal: String,
 }
 
 impl Token {
-    fn new(token_type: &str, lexeme: &str, literal: &str) -> Self {
+    fn new(line_number: i16, token_type: &str, lexeme: &str, literal: &str) -> Self {
         Token {
+            line_number,
             token_type: token_type.to_string(),
             lexeme: lexeme.to_string(),
             literal: literal.to_string(),
@@ -69,7 +71,7 @@ impl Scanner {
         let mut line_count: i16 = 1;
         let mut tokens: Vec<Token> = Vec::new();
         let mut errors: Vec<String> = Vec::new();
-        let mut characters = Characters::new(input).into_iter();
+        let mut characters = Characters::new(input);
 
         while let Some(ch) = characters.next() {
             // handle multi-characters string
@@ -87,24 +89,24 @@ impl Scanner {
             }
 
             let token = match ch {
-                b'(' => Token::new("LEFT_PAREN", "(", "null"),
-                b')' => Token::new("RIGHT_PAREN", ")", "null"),
-                b'{' => Token::new("LEFT_BRACE", "{", "null"),
-                b'}' => Token::new("RIGHT_BRACE", "}", "null"),
-                b'*' => Token::new("STAR", "*", "null"),
-                b'.' => Token::new("DOT", ".", "null"),
-                b',' => Token::new("COMMA", ",", "null"),
-                b'+' => Token::new("PLUS", "+", "null"),
-                b'-' => Token::new("MINUS", "-", "null"),
-                b';' => Token::new("SEMICOLON", ";", "null"),
+                b'(' => Token::new(line_count, "LEFT_PAREN", "(", "null"),
+                b')' => Token::new(line_count, "RIGHT_PAREN", ")", "null"),
+                b'{' => Token::new(line_count, "LEFT_BRACE", "{", "null"),
+                b'}' => Token::new(line_count, "RIGHT_BRACE", "}", "null"),
+                b'*' => Token::new(line_count, "STAR", "*", "null"),
+                b'.' => Token::new(line_count, "DOT", ".", "null"),
+                b',' => Token::new(line_count, "COMMA", ",", "null"),
+                b'+' => Token::new(line_count, "PLUS", "+", "null"),
+                b'-' => Token::new(line_count, "MINUS", "-", "null"),
+                b';' => Token::new(line_count, "SEMICOLON", ";", "null"),
                 b'=' => {
                     if let Some(next_char) = characters.peek()
                         && next_char == b'='
                     {
                         characters.next();
-                        Token::new("EQUAL_EQUAL", "==", "null")
+                        Token::new(line_count, "EQUAL_EQUAL", "==", "null")
                     } else {
-                        Token::new("EQUAL", "=", "null")
+                        Token::new(line_count, "EQUAL", "=", "null")
                     }
                 }
                 b'!' => {
@@ -112,9 +114,9 @@ impl Scanner {
                         && next_char == b'='
                     {
                         characters.next();
-                        Token::new("BANG_EQUAL", "!=", "null")
+                        Token::new(line_count, "BANG_EQUAL", "!=", "null")
                     } else {
-                        Token::new("BANG", "!", "null")
+                        Token::new(line_count, "BANG", "!", "null")
                     }
                 }
                 b'<' => {
@@ -122,9 +124,9 @@ impl Scanner {
                         && next_char == b'='
                     {
                         characters.next();
-                        Token::new("LESS_EQUAL", "<=", "null")
+                        Token::new(line_count, "LESS_EQUAL", "<=", "null")
                     } else {
-                        Token::new("LESS", "<", "null")
+                        Token::new(line_count, "LESS", "<", "null")
                     }
                 }
                 b'>' => {
@@ -132,9 +134,9 @@ impl Scanner {
                         && next_char == b'='
                     {
                         characters.next();
-                        Token::new("GREATER_EQUAL", ">=", "null")
+                        Token::new(line_count, "GREATER_EQUAL", ">=", "null")
                     } else {
-                        Token::new("GREATER", ">", "null")
+                        Token::new(line_count, "GREATER", ">", "null")
                     }
                 }
                 b'/' => {
@@ -142,26 +144,63 @@ impl Scanner {
                         && next_char == b'/'
                     {
                         // comments are ignored
-                        while let Some(next) = characters.next() && next != b'\n' {
-                            continue
+                        while let Some(next) = characters.next()
+                            && next != b'\n'
+                        {
+                            continue;
                         }
                         // increate the line count
                         line_count += 1;
-                        continue
+                        continue;
                     } else {
-                        Token::new("SLASH", "/", "null")
+                        Token::new(line_count, "SLASH", "/", "null")
                     }
+                }
+                b'"' => {
+                    let mut string_value = String::new();
+                    let mut token = Token::new(line_count, "UNTERMINATED_STRING", "", "null");
+
+                    for next in characters.by_ref() {
+                        if next == b'\n' {
+                            line_count += 1;
+                            token = Token::new(line_count - 1, "UNTERMINATED_STRING", "", "null");
+                            break;
+                        } else if next == b'"' {
+                            token = Token::new(
+                                line_count,
+                                "STRING",
+                                format!("\"{}\"", string_value).as_str(),
+                                string_value.as_str(),
+                            );
+                            break;
+                        } else {
+                            // accumulate string
+                            string_value.push(next as char);
+                        }
+                    }
+
+                    token
                 }
                 _ => {
                     let mut buffer = [0; 4];
-                    Token::new("ILLEGAL", "", (ch as char).encode_utf8(&mut buffer))
+                    Token::new(
+                        line_count,
+                        "ILLEGAL",
+                        "",
+                        (ch as char).encode_utf8(&mut buffer),
+                    )
                 }
             };
 
             if token.token_type == "ILLEGAL" {
                 errors.push(format!(
                     "[line {}] Error: Unexpected character: {}",
-                    line_count, token.literal
+                    token.line_number, token.literal
+                ));
+            } else if token.token_type == "UNTERMINATED_STRING" {
+                errors.push(format!(
+                    "[line {}] Error: Unterminated string.",
+                    token.line_number
                 ));
             } else {
                 tokens.push(token);
@@ -169,6 +208,7 @@ impl Scanner {
         }
 
         tokens.push(Token {
+            line_number: line_count,
             token_type: "EOF".to_string(),
             lexeme: "".to_string(),
             literal: "null".to_string(),
