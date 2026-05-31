@@ -10,33 +10,28 @@ struct Token {
 }
 
 impl Token {
+    fn new(token_type: &str, lexeme: &str, literal: &str) -> Self {
+        Token {
+            token_type: token_type.to_string(),
+            lexeme: lexeme.to_string(),
+            literal: literal.to_string(),
+        }
+    }
+
     fn from_byte(input: &u8) -> Self {
         match input {
-            b'(' => Token {
-                token_type: "LEFT_PAREN".to_string(),
-                lexeme: "(".to_string(),
-                literal: "null".to_string(),
-            },
-            b')' => Token {
-                token_type: "RIGHT_PAREN".to_string(),
-                lexeme: ")".to_string(),
-                literal: "null".to_string(),
-            },
-            b'{' => Token {
-                token_type: "LEFT_BRACE".to_string(),
-                lexeme: "{".to_string(),
-                literal: "null".to_string(),
-            },
-            b'}' => Token {
-                token_type: "RIGHT_BRACE".to_string(),
-                lexeme: "}".to_string(),
-                literal: "null".to_string(),
-            },
-            _ => Token {
-                token_type: "ILLEGAL".to_string(),
-                lexeme: "".to_string(),
-                literal: "null".to_string(),
-            },
+            b'(' => Token::new("LEFT_PAREN", "(", "null"),
+            b')' => Token::new("RIGHT_PAREN", ")", "null"),
+            b'{' => Token::new("LEFT_BRACE", "{", "null"),
+            b'}' => Token::new("RIGHT_BRACE", "}", "null"),
+            b'*' => Token::new("STAR", "*", "null"),
+            b'.' => Token::new("DOT", ".", "null"),
+            b',' => Token::new("COMMA", ",", "null"),
+            b'+' => Token::new("PLUS", "+", "null"),
+            b'-' => Token::new("MINUS", "-", "null"),
+            b';' => Token::new("SEMICOLON", ";", "null"),
+            b'/' => Token::new("SLASH", "/", "null"),
+            _ => Token::new("ILLEGAL", "", "null"),
         }
     }
 }
