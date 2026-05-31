@@ -3,35 +3,96 @@ use std::env;
 use std::fs;
 
 #[derive(Debug, PartialEq, Clone)]
-enum Tokens {
+enum TokenType {
     Var,
     Identifier,
     String,
     Eof,
+    LParen,
+    RParen,
+    LBrace,
+    RBrace,
+    Illegal,
 }
 
-fn scanner(file_content: &str) {
-    let mut characters = file_content.as_bytes().into_iter();
+#[derive(Debug, PartialEq, Clone)]
+struct Token {
+    token_type: TokenType,
+    lexeme: String,
+    literal: String,
+}
 
-    while let Some(ch) = characters.next() {
-        // handle multi-characters string
-        // if ch.is_ascii_alphabetic() || *ch == b'_' {}
+impl Token {
+    fn from_byte(input: &u8) -> Self {
+        match input {
+            b'(' => Token {
+                token_type: TokenType::LParen,
+                lexeme: "(".to_string(),
+                literal: "null".to_string(),
+            },
+            b')' => Token {
+                token_type: TokenType::RParen,
+                lexeme: ")".to_string(),
+                literal: "null".to_string(),
+            },
+            _ => Token {
+                token_type: TokenType::Illegal,
+                lexeme: "".to_string(),
+                literal: "null".to_string(),
+            },
+        }
+    }
+}
 
-        // handle multi-characters numbers
-        // if ch.is_ascii_digit() {}
+#[derive(Debug, PartialEq, Clone)]
+struct Scanner {
+    tokens: Vec<Token>,
+}
 
-        // handle whitespace
-        // if ch.is_ascii_whitespace() {}
+impl Scanner {
+    fn new(input: &str) -> Self {
+        let mut tokens: Vec<Token> = Vec::new();
+        let mut characters = input.as_bytes().into_iter();
 
-        // eof
-        // if *ch == 0 {}
+        while let Some(ch) = characters.next() {
+            // handle multi-characters string
+            // if ch.is_ascii_alphabetic() || *ch == b'_' {}
 
-        // match ch {
-        //
-        // }
+            // handle multi-characters numbers
+            // if ch.is_ascii_digit() {}
+
+            // handle whitespace
+            if ch.is_ascii_whitespace() {
+                continue;
+            }
+
+            // eof
+            // if *ch == 0 {}
+
+            let token = Token::from_byte(ch);
+            tokens.push(token);
+        }
+
+        tokens.push(Token {
+            token_type: TokenType::Eof,
+            lexeme: "".to_string(),
+            literal: "null".to_string(),
+        });
+
+        Scanner { tokens }
     }
 
-    println!("EOF  null");
+    fn print(self) {
+        for token in self.tokens {
+            let token_type = format!("{:?}", token.token_type);
+            println!(
+                "{} {} {}",
+                token_type.to_ascii_uppercase(),
+                token.lexeme,
+                token.literal
+            );
+        }
+    }
 }
 
 fn main() {
@@ -54,11 +115,8 @@ fn main() {
                 String::new()
             });
 
-            if !file_contents.is_empty() {
-                scanner(&file_contents);
-            } else {
-                println!("EOF  null");
-            }
+            let scanner = Scanner::new(&file_contents);
+            scanner.print();
         }
         _ => {
             eprintln!("Unknown command: {}", command);
