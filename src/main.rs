@@ -29,7 +29,7 @@ fn scanner(file_content: &str) {
         // match ch {
         //
         // }
-    };
+    }
 
     println!("EOF  null");
 }
@@ -56,6 +56,8 @@ fn main() {
 
             if !file_contents.is_empty() {
                 scanner(&file_contents);
+            } else {
+                println!("EOF  null");
             }
         }
         _ => {
