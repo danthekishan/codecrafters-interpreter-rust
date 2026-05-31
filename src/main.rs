@@ -145,6 +145,8 @@ impl Scanner {
                         while let Some(next) = characters.next() && next != b'\n' {
                             continue
                         }
+                        // increate the line count
+                        line_count += 1;
                         continue
                     } else {
                         Token::new("SLASH", "/", "null")
