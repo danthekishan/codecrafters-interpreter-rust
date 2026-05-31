@@ -2,6 +2,38 @@
 use std::env;
 use std::fs;
 
+#[derive(Debug, PartialEq, Clone)]
+enum Tokens {
+    Var,
+    Identifier,
+    String,
+    Eof,
+}
+
+fn scanner(file_content: &str) {
+    let mut characters = file_content.as_bytes().into_iter();
+
+    while let Some(ch) = characters.next() {
+        // handle multi-characters string
+        // if ch.is_ascii_alphabetic() || *ch == b'_' {}
+
+        // handle multi-characters numbers
+        // if ch.is_ascii_digit() {}
+
+        // handle whitespace
+        // if ch.is_ascii_whitespace() {}
+
+        // eof
+        // if *ch == 0 {}
+
+        // match ch {
+        //
+        // }
+    }
+
+    println!("EOF  null")
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 3 {
@@ -22,12 +54,9 @@ fn main() {
                 String::new()
             });
 
-            // TODO: Uncomment the code below to pass the first stage
-            // if !file_contents.is_empty() {
-            //     panic!("Scanner not implemented");
-            // } else {
-            //     println!("EOF  null"); // Placeholder, replace this line when implementing the scanner
-            // }
+            if !file_contents.is_empty() {
+                scanner(&file_contents);
+            }
         }
         _ => {
             eprintln!("Unknown command: {}", command);
