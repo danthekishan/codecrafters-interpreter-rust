@@ -29,9 +29,9 @@ fn scanner(file_content: &str) {
         // match ch {
         //
         // }
-    }
+    };
 
-    println!("EOF  null")
+    println!("EOF  null");
 }
 
 fn main() {
