@@ -3,21 +3,8 @@ use std::env;
 use std::fs;
 
 #[derive(Debug, PartialEq, Clone)]
-enum TokenType {
-    Var,
-    Identifier,
-    String,
-    Eof,
-    LParen,
-    RParen,
-    LBrace,
-    RBrace,
-    Illegal,
-}
-
-#[derive(Debug, PartialEq, Clone)]
 struct Token {
-    token_type: TokenType,
+    token_type: String,
     lexeme: String,
     literal: String,
 }
@@ -26,17 +13,17 @@ impl Token {
     fn from_byte(input: &u8) -> Self {
         match input {
             b'(' => Token {
-                token_type: TokenType::LParen,
+                token_type: "LEFT_PAREN".to_string(),
                 lexeme: "(".to_string(),
                 literal: "null".to_string(),
             },
             b')' => Token {
-                token_type: TokenType::RParen,
+                token_type: "RIGHT_PAREN".to_string(),
                 lexeme: ")".to_string(),
                 literal: "null".to_string(),
             },
             _ => Token {
-                token_type: TokenType::Illegal,
+                token_type: "ILLEGAL".to_string(),
                 lexeme: "".to_string(),
                 literal: "null".to_string(),
             },
@@ -74,7 +61,7 @@ impl Scanner {
         }
 
         tokens.push(Token {
-            token_type: TokenType::Eof,
+            token_type: "EOF".to_string(),
             lexeme: "".to_string(),
             literal: "null".to_string(),
         });
@@ -84,13 +71,7 @@ impl Scanner {
 
     fn print(self) {
         for token in self.tokens {
-            let token_type = format!("{:?}", token.token_type);
-            println!(
-                "{} {} {}",
-                token_type.to_ascii_uppercase(),
-                token.lexeme,
-                token.literal
-            );
+            println!("{} {} {}", token.token_type, token.lexeme, token.literal);
         }
     }
 }
