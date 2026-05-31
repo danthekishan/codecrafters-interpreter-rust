@@ -31,7 +31,10 @@ impl Token {
             b'-' => Token::new("MINUS", "-", "null"),
             b';' => Token::new("SEMICOLON", ";", "null"),
             b'/' => Token::new("SLASH", "/", "null"),
-            _ => Token::new("ILLEGAL", "", "null"),
+            _ => {
+                let mut buffer = [0; 4];
+                Token::new("ILLEGAL", "", (*input as char).encode_utf8(&mut buffer))
+            }
         }
     }
 }
@@ -43,6 +46,7 @@ struct Scanner {
 
 impl Scanner {
     fn new(input: &str) -> Self {
+        let mut line_count: i16 = 1;
         let mut tokens: Vec<Token> = Vec::new();
         let mut characters = input.as_bytes().into_iter();
 
@@ -55,6 +59,9 @@ impl Scanner {
 
             // handle whitespace
             if ch.is_ascii_whitespace() {
+                if *ch == b'\n' {
+                    line_count += 1;
+                }
                 continue;
             }
 
@@ -62,7 +69,14 @@ impl Scanner {
             // if *ch == 0 {}
 
             let token = Token::from_byte(ch);
-            tokens.push(token);
+            if token.token_type == "ILLEGAL" {
+                eprintln!(
+                    "[Line {}] Error: Unexpected character: {}",
+                    line_count, token.literal
+                )
+            } else {
+                tokens.push(token);
+            }
         }
 
         tokens.push(Token {
