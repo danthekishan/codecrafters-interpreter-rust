@@ -22,6 +22,16 @@ impl Token {
                 lexeme: ")".to_string(),
                 literal: "null".to_string(),
             },
+            b'{' => Token {
+                token_type: "LEFT_BRACE".to_string(),
+                lexeme: "{".to_string(),
+                literal: "null".to_string(),
+            },
+            b'}' => Token {
+                token_type: "RIGHT_BRACE".to_string(),
+                lexeme: "}".to_string(),
+                literal: "null".to_string(),
+            },
             _ => Token {
                 token_type: "ILLEGAL".to_string(),
                 lexeme: "".to_string(),
