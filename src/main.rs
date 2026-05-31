@@ -1,7 +1,9 @@
 #![allow(unused_variables)]
+use std::collections::VecDeque;
 use std::env;
 use std::fs;
 use std::process::exit;
+use std::slice::Iter;
 
 #[derive(Debug, PartialEq, Clone)]
 struct Token {
@@ -18,24 +20,40 @@ impl Token {
             literal: literal.to_string(),
         }
     }
+}
 
-    fn from_byte(input: &u8) -> Self {
-        match input {
-            b'(' => Token::new("LEFT_PAREN", "(", "null"),
-            b')' => Token::new("RIGHT_PAREN", ")", "null"),
-            b'{' => Token::new("LEFT_BRACE", "{", "null"),
-            b'}' => Token::new("RIGHT_BRACE", "}", "null"),
-            b'*' => Token::new("STAR", "*", "null"),
-            b'.' => Token::new("DOT", ".", "null"),
-            b',' => Token::new("COMMA", ",", "null"),
-            b'+' => Token::new("PLUS", "+", "null"),
-            b'-' => Token::new("MINUS", "-", "null"),
-            b';' => Token::new("SEMICOLON", ";", "null"),
-            b'/' => Token::new("SLASH", "/", "null"),
-            _ => {
-                let mut buffer = [0; 4];
-                Token::new("ILLEGAL", "", (*input as char).encode_utf8(&mut buffer))
-            }
+#[derive(Debug, Clone)]
+struct Characters<'a> {
+    characters: Iter<'a, u8>,
+    pending: VecDeque<u8>,
+}
+
+impl<'a> Characters<'a> {
+    fn new(input: &'a str) -> Self {
+        Characters {
+            characters: input.as_bytes().iter(),
+            pending: VecDeque::new(),
+        }
+    }
+
+    fn peek(&mut self) -> Option<u8> {
+        if let Some(item) = self.next() {
+            self.pending.push_back(item);
+            Some(item)
+        } else {
+            None
+        }
+    }
+}
+
+impl<'a> Iterator for Characters<'a> {
+    type Item = u8;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if !self.pending.is_empty() {
+            self.pending.pop_front()
+        } else {
+            self.characters.next().copied()
         }
     }
 }
@@ -51,7 +69,7 @@ impl Scanner {
         let mut line_count: i16 = 1;
         let mut tokens: Vec<Token> = Vec::new();
         let mut errors: Vec<String> = Vec::new();
-        let mut characters = input.as_bytes().into_iter();
+        let mut characters = Characters::new(input).into_iter();
 
         while let Some(ch) = characters.next() {
             // handle multi-characters string
@@ -62,16 +80,39 @@ impl Scanner {
 
             // handle whitespace
             if ch.is_ascii_whitespace() {
-                if *ch == b'\n' {
+                if ch == b'\n' {
                     line_count += 1;
                 }
                 continue;
             }
 
-            // eof
-            // if *ch == 0 {}
+            let token = match ch {
+                b'(' => Token::new("LEFT_PAREN", "(", "null"),
+                b')' => Token::new("RIGHT_PAREN", ")", "null"),
+                b'{' => Token::new("LEFT_BRACE", "{", "null"),
+                b'}' => Token::new("RIGHT_BRACE", "}", "null"),
+                b'*' => Token::new("STAR", "*", "null"),
+                b'.' => Token::new("DOT", ".", "null"),
+                b',' => Token::new("COMMA", ",", "null"),
+                b'+' => Token::new("PLUS", "+", "null"),
+                b'-' => Token::new("MINUS", "-", "null"),
+                b';' => Token::new("SEMICOLON", ";", "null"),
+                b'/' => Token::new("SLASH", "/", "null"),
+                b'=' => {
+                    if let Some(next_char) = characters.peek()
+                        && next_char == b'='
+                    {
+                        Token::new("EQUAL_EQUAL", "==", "null")
+                    } else {
+                        Token::new("EQUAL", "=", "null")
+                    }
+                }
+                _ => {
+                    let mut buffer = [0; 4];
+                    Token::new("ILLEGAL", "", (ch as char).encode_utf8(&mut buffer))
+                }
+            };
 
-            let token = Token::from_byte(ch);
             if token.token_type == "ILLEGAL" {
                 errors.push(format!(
                     "[line {}] Error: Unexpected character: {}",
