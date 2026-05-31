@@ -108,6 +108,16 @@ impl Scanner {
                         Token::new("EQUAL", "=", "null")
                     }
                 }
+                b'!' => {
+                    if let Some(next_char) = characters.peek()
+                        && next_char == b'='
+                    {
+                        characters.next();
+                        Token::new("BANG_EQUAL", "!=", "null")
+                    } else {
+                        Token::new("BANG", "=", "null")
+                    }
+                }
                 _ => {
                     let mut buffer = [0; 4];
                     Token::new("ILLEGAL", "", (ch as char).encode_utf8(&mut buffer))
