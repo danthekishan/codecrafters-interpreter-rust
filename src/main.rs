@@ -74,7 +74,7 @@ impl Scanner {
             let token = Token::from_byte(ch);
             if token.token_type == "ILLEGAL" {
                 errors.push(format!(
-                    "[Line {}] Error: Unexpected character: {}",
+                    "[line {}] Error: Unexpected character: {}",
                     line_count, token.literal
                 ));
             } else {
