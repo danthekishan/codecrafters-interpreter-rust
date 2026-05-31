@@ -94,7 +94,7 @@ impl Scanner {
     fn print(self) {
         let errors_exists = self.errors.len();
         for error in self.errors {
-            println!("{error}");
+            eprintln!("{error}");
         }
 
         for token in self.tokens {
