@@ -118,6 +118,26 @@ impl Scanner {
                         Token::new("BANG", "!", "null")
                     }
                 }
+                b'<' => {
+                    if let Some(next_char) = characters.peek()
+                        && next_char == b'='
+                    {
+                        characters.next();
+                        Token::new("LESS_EQUAL", "<=", "null")
+                    } else {
+                        Token::new("LESS", "<", "null")
+                    }
+                }
+                b'>' => {
+                    if let Some(next_char) = characters.peek()
+                        && next_char == b'='
+                    {
+                        characters.next();
+                        Token::new("GREATER_EQUAL", ">=", "null")
+                    } else {
+                        Token::new("GREATER", ">", "null")
+                    }
+                }
                 _ => {
                     let mut buffer = [0; 4];
                     Token::new("ILLEGAL", "", (ch as char).encode_utf8(&mut buffer))
