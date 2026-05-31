@@ -1,6 +1,7 @@
 #![allow(unused_variables)]
 use std::env;
 use std::fs;
+use std::process::exit;
 
 #[derive(Debug, PartialEq, Clone)]
 struct Token {
@@ -73,7 +74,8 @@ impl Scanner {
                 eprintln!(
                     "[Line {}] Error: Unexpected character: {}",
                     line_count, token.literal
-                )
+                );
+                exit(65)
             } else {
                 tokens.push(token);
             }
