@@ -102,6 +102,7 @@ impl Scanner {
                     if let Some(next_char) = characters.peek()
                         && next_char == b'='
                     {
+                        characters.next();
                         Token::new("EQUAL_EQUAL", "==", "null")
                     } else {
                         Token::new("EQUAL", "=", "null")
