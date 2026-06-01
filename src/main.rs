@@ -199,14 +199,26 @@ impl<'a> Scanner<'a> {
     }
 
     fn scan(&mut self) {
-
         while let Some(ch) = self.characters.next() {
             let token: Option<Token>;
             // handle multi-characters string
-            // if ch.is_ascii_alphabetic() || *ch == b'_' {}
+            if ch.is_ascii_alphabetic() || ch == b'_' {
+                let mut identifier = String::from(ch as char);
 
-            // handle multi-characters numbers
-            if ch.is_ascii_digit() {
+                while let Some(item) = self
+                    .characters
+                    .next_if(|item| item.is_ascii_alphanumeric() || item == b'_')
+                {
+                    identifier.push(ch as char);
+                }
+
+                token = Some(Token::new(
+                    self.line_count,
+                    "IDENTIFIER",
+                    &identifier,
+                    "null",
+                ));
+            } else if ch.is_ascii_digit() {
                 let mut integer = String::from(ch as char);
                 let mut decimal = String::new();
 
