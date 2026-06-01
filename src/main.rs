@@ -198,6 +198,30 @@ impl<'a> Scanner<'a> {
         }
     }
 
+    fn match_namespace(&self, identifier: &str) -> Token {
+        // and, class, else, false, for, fun, if, nil, or, print, return, super, this, true, var, while.
+
+        match identifier {
+            "and" => Token::new(self.line_count, "AND", identifier, "null"),
+            "class" => Token::new(self.line_count, "CLASS", identifier, "null"),
+            "else" => Token::new(self.line_count, "ELSE", identifier, "null"),
+            "false" => Token::new(self.line_count, "FALSE", identifier, "null"),
+            "for" => Token::new(self.line_count, "FOR", identifier, "null"),
+            "fun" => Token::new(self.line_count, "FUN", identifier, "null"),
+            "if" => Token::new(self.line_count, "IF", identifier, "null"),
+            "nil" => Token::new(self.line_count, "NIL", identifier, "null"),
+            "or" => Token::new(self.line_count, "OR", identifier, "null"),
+            "print" => Token::new(self.line_count, "PRINT", identifier, "null"),
+            "return" => Token::new(self.line_count, "RETURN", identifier, "null"),
+            "super" => Token::new(self.line_count, "SUPER", identifier, "null"),
+            "this" => Token::new(self.line_count, "THIS", identifier, "null"),
+            "true" => Token::new(self.line_count, "TRUE", identifier, "null"),
+            "var" => Token::new(self.line_count, "VAR", identifier, "null"),
+            "while" => Token::new(self.line_count, "WHILE", identifier, "null"),
+            _ => Token::new(self.line_count, "IDENTIFIER", identifier, "null"),
+        }
+    }
+
     fn scan(&mut self) {
         while let Some(ch) = self.characters.next() {
             let token: Option<Token>;
@@ -211,13 +235,7 @@ impl<'a> Scanner<'a> {
                 {
                     identifier.push(item as char);
                 }
-
-                token = Some(Token::new(
-                    self.line_count,
-                    "IDENTIFIER",
-                    &identifier,
-                    "null",
-                ));
+                token = Some(self.match_namespace(&identifier));
             } else if ch.is_ascii_digit() {
                 let mut integer = String::from(ch as char);
                 let mut decimal = String::new();
