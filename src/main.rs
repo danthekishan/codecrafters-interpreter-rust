@@ -207,7 +207,7 @@ impl<'a> Scanner<'a> {
 
                 while let Some(item) = self
                     .characters
-                    .next_if(|item| item.is_ascii_alphabetic() || item == b'_')
+                    .next_if(|item| item.is_ascii_alphanumeric() || item == b'_')
                 {
                     identifier.push(item as char);
                 }
