@@ -223,11 +223,14 @@ impl<'a> Scanner<'a> {
                     }
                 }
 
-                let mut lexeme = format!("{}.{}", integer, decimal);
+                let mut lexeme = integer.to_string();
                 let mut literal = format!("{}.0", integer);
 
+                if !decimal.is_empty() {
+                    lexeme = format!("{}.{}", integer, decimal);
+                }
+
                 if !decimal.is_empty() && !decimal.starts_with("0") {
-                    lexeme = integer.to_string();
                     literal = lexeme.clone()
                 }
 
