@@ -255,6 +255,8 @@ impl<'a> Scanner<'a> {
                         "[line {}] Error: Unterminated string.",
                         val.line_number
                     ));
+                } else if val.token_type == "COMMENT" {
+                    continue;
                 } else {
                     self.tokens.push(val);
                 }
